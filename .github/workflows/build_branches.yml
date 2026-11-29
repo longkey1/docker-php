@@ -17,7 +17,7 @@ jobs:
         run: echo "TZ=Asia/Tokyo" >> ${GITHUB_ENV}
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set updated date
         run: echo "UPDATED=$(date --iso-8601=seconds)" >> ${GITHUB_ENV}
@@ -25,11 +25,11 @@ jobs:
       - name: Update README
         run: envsubst '${UPDATED}' < README.md.dist > README.md
 
-      - uses: actions/create-github-app-token@v1
+      - uses: actions/create-github-app-token@v3
         id: app-token
         with:
-          app-id: ${{ secrets.APP_ID }}
-          private-key: ${{ secrets.PRIVATE_KEY }}
+          client-id: ${{ secrets.LONGKEY_IMAGE_PUBLISHER_CLIENT_ID }}
+          private-key: ${{ secrets.LONGKEY_IMAGE_PUBLISHER_PRIVATE_KEY }}
 
       - name: Setup git
         run: |
@@ -38,13 +38,12 @@ jobs:
           git fetch --all
 
       - name: Commit & Push
-        uses: stefanzweifel/git-auto-commit-action@v5
+        uses: stefanzweifel/git-auto-commit-action@v7
         with:
           commit_message: "docs: update README by auto commit"
-          token: ${{ steps.app-token.outputs.token }}
 
       - name: Checkout again
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           token: ${{ steps.app-token.outputs.token }}
 
