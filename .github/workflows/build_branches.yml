@@ -12,6 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      images: ${{ steps.branches.outputs.images }}
     steps:
       - name: Set timezone
         run: echo "TZ=Asia/Tokyo" >> ${GITHUB_ENV}
@@ -25,12 +27,6 @@ jobs:
       - name: Update README
         run: envsubst '${UPDATED}' < README.md.dist > README.md
 
-      - uses: actions/create-github-app-token@v3
-        id: app-token
-        with:
-          client-id: ${{ secrets.LONGKEY_IMAGE_PUBLISHER_CLIENT_ID }}
-          private-key: ${{ secrets.LONGKEY_IMAGE_PUBLISHER_PRIVATE_KEY }}
-
       - name: Setup git
         run: |
           git config --global user.name "longkey1"
@@ -42,10 +38,27 @@ jobs:
         with:
           commit_message: "docs: update README by auto commit"
 
-      - name: Checkout again
-        uses: actions/checkout@v5
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-
       - name: Build branches
-        run: make build
+        id: branches
+        run: |
+          make build
+          images=$(
+            for tag in $(make --no-print-directory print-tags); do
+              sha=$(git rev-parse --verify "refs/heads/$tag")
+              jq -cn --arg tag "$tag" --arg sha "$sha" '{tag: $tag, sha: $sha}'
+            done | jq -cs '{include: .}'
+          )
+          echo "images=$images" >> "$GITHUB_OUTPUT"
+
+  publish_images:
+    needs: make_branches
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.make_branches.outputs.images) }}
+    uses: ./.github/workflows/build_and_push_image.yml
+    with:
+      ref: ${{ matrix.sha }}
+      tag: ${{ matrix.tag }}
