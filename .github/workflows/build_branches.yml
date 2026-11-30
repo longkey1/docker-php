@@ -57,3 +57,37 @@ jobs:
     with:
       ref: ${{ matrix.sha }}
       tag: ${{ matrix.tag }}
+
+  prune_old_series:
+    needs: [make_branches, publish_images]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Delete retired version branches
+        shell: bash
+        env:
+          IMAGES: ${{ needs.make_branches.outputs.images }}
+        run: |
+          keep=$(jq -er '
+            [.include[].tag] |
+            select(length == 3 and (unique | length) == 3 and
+              (map(select(. == "latest")) | length) == 1 and
+              (map(select(test("^[0-9]+\\.[0-9]+$"))) | length) == 2) |
+            .[]
+          ' <<< "$IMAGES")
+          branches=$(git ls-remote --heads origin)
+          leases=()
+          deletions=()
+          while read -r sha ref; do
+            if [[ "$ref" =~ ^refs/heads/([0-9]+\.[0-9]+)$ ]] &&
+               ! grep -Fxq "${BASH_REMATCH[1]}" <<< "$keep"; then
+              leases+=("--force-with-lease=$ref:$sha")
+              deletions+=(":$ref")
+            fi
+          done <<< "$branches"
+          if (( ${#deletions[@]} > 0 )); then
+            git push --atomic "${leases[@]}" origin "${deletions[@]}"
+          fi
