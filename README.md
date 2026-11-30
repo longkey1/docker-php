@@ -9,4 +9,4 @@ The workflow rebuilds and publishes these tags to `ghcr.io/longkey1/php` every S
 
 ---
 
-auto updated: 2026-11-30T09:12:49+09:00
+auto updated: 2026-11-30T09:14:22+09:00
