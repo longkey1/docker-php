@@ -47,10 +47,12 @@ jobs:
 
       - name: Build branches
         id: branches
+        shell: bash
         run: |
-          make build
+          tags=$(make --no-print-directory print-tags)
+          make build "tags=$(printf '%s' "$tags" | tr '\n' ' ')"
           images=$(
-            for tag in $(make --no-print-directory print-tags); do
+            for tag in $tags; do
               sha=$(git rev-parse --verify "refs/heads/$tag")
               jq -cn --arg tag "$tag" --arg sha "$sha" '{tag: $tag, sha: $sha}'
             done | jq -cs '{include: .}'

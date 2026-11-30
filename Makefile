@@ -1,7 +1,6 @@
 .DEFAULT_GOAL := help
 
 repo := php
-tags := latest 8.6 8.5
 
 define build_git_branch
 	git checkout master
@@ -16,9 +15,13 @@ define build_git_branch
 endef
 
 .PHONY: build
-build: ## build all tags
+build: ## build latest and the two newest stable series
+ifeq ($(strip $(tags)),)
+	@tags=$$($(MAKE) --no-print-directory print-tags) && $(MAKE) build tags="$$tags"
+else
 	git fetch --all
 	$(foreach tag,$(tags),$(call build_git_branch,$(tag)))
+endif
 
 
 
@@ -29,4 +32,13 @@ help:
 
 .PHONY: print-tags
 print-tags:
-	@printf '%s\n' $(tags)
+	@set -eu; \
+	if [ -n "$(strip $(tags))" ]; then printf '%s\n' $(tags); exit 0; fi; \
+	manifest=$$(curl --fail --silent --show-error --retry 3 --max-time 30 \
+		"https://raw.githubusercontent.com/docker-library/official-images/master/library/$(repo)"); \
+	series=$$(printf '%s\n' "$$manifest" \
+		| awk -F '[ ,]+' '/^(Shared)?Tags: / { for (i = 2; i <= NF; i++) if ($$i ~ /^[0-9]+\.[0-9]+$$/) print $$i }' \
+		| LC_ALL=C sort -uVr | sed -n '1,2p'); \
+	set -- $$series; \
+	if [ "$$#" -ne 2 ]; then echo "Could not determine two stable $(repo) series" >&2; exit 1; fi; \
+	printf '%s\n' latest "$$@"
