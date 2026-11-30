@@ -1,8 +1,32 @@
 # docker-php
 
-## Published image tags
+Run PHP CLI tooling in a container. The image includes Composer and Phive.
 
-- `latest` follows the official `php:latest` base image.
-- The workflow selects the two newest stable version series from Docker Official Images on each run. The numbered tags follow the latest patch in each selected series.
+## Image
 
-The workflow rebuilds and publishes these tags to `ghcr.io/longkey1/php` every Sunday at 00:00 JST. Older series drop out of the scheduled rebuilds.
+The image is published to GitHub Container Registry for `linux/amd64` and `linux/arm64`.
+
+```sh
+docker pull ghcr.io/longkey1/php:latest
+```
+
+## Usage
+
+```sh
+docker run --rm ghcr.io/longkey1/php:latest php --version
+```
+
+To work with files in the current directory, mount it at `/work` and pass your host user and group IDs so files created by the container are accessible on the host.
+
+```sh
+docker run --rm -v "$PWD:/work" -w /work \
+  -e LOCAL_UID="$(id -u)" -e LOCAL_GID="$(id -g)" \
+  ghcr.io/longkey1/php:latest composer install
+```
+
+## Tags and updates
+
+- `latest` follows the official `php:latest` image.
+- Tags such as `8.6` follow the latest patch release in each of the two newest stable PHP series. Older series fall out of scheduled rebuilds.
+
+Scheduled builds run every Sunday at 00:00 JST.
