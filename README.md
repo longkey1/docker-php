@@ -1,5 +1,7 @@
 # docker-php
 
+## Overview
+
 Run PHP CLI tooling in a container. The image includes Composer and Phive.
 
 ## Image
@@ -27,6 +29,6 @@ docker run --rm -v "$PWD:/work" -w /work \
 ## Tags and updates
 
 - `latest` follows the official `php:latest` image.
-- Tags such as `8.6` follow the latest patch release in each of the two newest stable PHP series. Older series fall out of scheduled rebuilds.
+- Numbered tags (currently `8.6` and `8.5`) follow the latest patch in the two newest stable series listed by Docker Official Images.
 
-Scheduled builds run every Sunday at 00:00 JST.
+Scheduled builds run every Sunday at 00:00 JST. When a new stable series appears, it enters the weekly build and the oldest series drops out. Previously published tags remain available.
