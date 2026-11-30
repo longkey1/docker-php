@@ -1,0 +1,54 @@
+name: Check Docker build
+
+on:
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-image-build-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Verify upstream version selection
+        run: make --no-print-directory print-tags
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          pull: true
+          load: true
+          tags: image-under-test
+          cache-from: type=gha,scope=pr-build-${{ matrix.arch }}
+          cache-to: type=gha,scope=pr-build-${{ matrix.arch }},mode=max,ignore-error=true
+
+      - name: Smoke test
+        shell: bash
+        run: |
+          docker run --rm image-under-test php --version
+          docker run --rm image-under-test phive --version
