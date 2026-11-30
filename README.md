@@ -31,4 +31,4 @@ docker run --rm -v "$PWD:/work" -w /work \
 - `latest` follows the official `php:latest` image.
 - Numbered tags (currently `8.6` and `8.5`) follow the latest patch in the two newest stable series listed by Docker Official Images.
 
-Scheduled builds run every Sunday at 00:00 JST. When a new stable series appears, it enters the weekly build and the oldest series drops out. Previously published tags remain available.
+Scheduled builds run about once a week. When a new stable series appears, it enters the build rotation and the oldest series drops out. Previously published tags remain available.
