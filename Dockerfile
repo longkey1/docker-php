@@ -25,6 +25,11 @@ RUN php -v
 RUN apt-get -y install libzip-dev
 RUN docker-php-ext-install zip
 
+# Install mbstring for Phive when the base image does not include it
+RUN if ! php -r 'exit(extension_loaded("mbstring") ? 0 : 1);'; then \
+        apt-get -y install libonig-dev && docker-php-ext-install mbstring; \
+    fi
+
 # Install composer
 COPY --from=composer:1 /usr/bin/composer /usr/bin/composer1
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer2
