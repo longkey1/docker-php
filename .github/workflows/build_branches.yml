@@ -6,7 +6,6 @@ on:
       - master
     paths-ignore:
       - README.md
-      - README.md.dist
   schedule:
     - cron: '0 15 * * 6' # Sunday at 00:00 JST
 
@@ -22,28 +21,14 @@ jobs:
     outputs:
       images: ${{ steps.branches.outputs.images }}
     steps:
-      - name: Set timezone
-        run: echo "TZ=Asia/Tokyo" >> ${GITHUB_ENV}
-
       - name: Checkout
         uses: actions/checkout@v5
-
-      - name: Set updated date
-        run: echo "UPDATED=$(date --iso-8601=seconds)" >> ${GITHUB_ENV}
-
-      - name: Update README
-        run: envsubst '${UPDATED}' < README.md.dist > README.md
 
       - name: Setup git
         run: |
           git config --global user.name "longkey1"
           git config --global user.email "longkey1@users.noreply.github.com"
           git fetch --all
-
-      - name: Commit & Push
-        uses: stefanzweifel/git-auto-commit-action@v7
-        with:
-          commit_message: "docs: update README by auto commit"
 
       - name: Build branches
         id: branches
