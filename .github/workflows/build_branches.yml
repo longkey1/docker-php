@@ -41,4 +41,4 @@ jobs:
       contents: write
     uses: longkey1/docker-workflows/.github/workflows/prune-old-series.yml@master
     with:
-      images: ${ needs.make_branches.outputs.images }
+      images: ${{ needs.make_branches.outputs.images }}
