@@ -34,18 +34,13 @@ jobs:
         run: make --no-print-directory print-tags
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: longkey1/docker-workflows/actions/setup-buildx@master
 
       - name: Build image
-        uses: docker/build-push-action@v7
+        uses: longkey1/docker-workflows/actions/check-build@master
         with:
-          context: .
-          platforms: linux/${{ matrix.arch }}
-          pull: true
-          load: true
-          tags: image-under-test
-          cache-from: type=gha,scope=pr-build-${{ matrix.arch }}
-          cache-to: type=gha,scope=pr-build-${{ matrix.arch }},mode=max,ignore-error=true
+          platform: linux/${{ matrix.arch }}
+          cache-scope: pr-build-${{ matrix.arch }}
 
       - name: Smoke test
         shell: bash
