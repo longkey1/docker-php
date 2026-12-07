@@ -1,11 +1,6 @@
 name: build_branches
 
 on:
-  push:
-    branches:
-      - master
-    paths-ignore:
-      - README.md
   schedule:
     - cron: '17 18 * * 6' # Sunday at 03:17 JST
   workflow_dispatch:

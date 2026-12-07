@@ -1,12 +1,6 @@
 name: build_and_publish_image
 
 on:
-  push:
-    branches-ignore:
-      - master
-      - 'build/**'
-      - 'dependabot/**'
-
   workflow_call:
     inputs:
       ref:
